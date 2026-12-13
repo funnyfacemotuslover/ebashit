@@ -1644,8 +1644,8 @@ function syncTick(force) {
     canSeek = s.length > 0 && edge > 0 && s.end(s.length - 1) >= edge - 1;
   } catch {}
 
-  if (syncLagEl) {
-    const txt = lag > 0 ? `лаг ${lag.toFixed(1)}с` : 'лаг —';
+  if (syncLagEl && lag > 0) {
+    const txt = `лаг ${lag.toFixed(1)}с`;
     if (syncLagEl.textContent !== txt) syncLagEl.textContent = txt;
     syncLagEl.classList.toggle('is-late', lag > SYNC_LIMIT * 0.5);
   }
