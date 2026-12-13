@@ -1,0 +1,15 @@
+{
+  "name": "radio-ebashit",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Радио ЕБАШИТ — живой эфир с эффектами, которые ебашут вместе с басом",
+  "homepage": "https://funnyfacemotuslover.github.io/ebashit/",
+  "scripts": {
+    "start": "node server.mjs",
+    "build:static": "node build-static.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

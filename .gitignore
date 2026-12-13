@@ -1,0 +1,4 @@
+node_modules/
+*.log
+_srv.*
+_static-*

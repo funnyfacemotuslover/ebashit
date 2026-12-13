@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>РАДИО ЕБАШИТ - официальный сайт</title>
+    <meta name="description" content="Радио ЕБАШИТ. Живой эфир, басы и визуализатор." />
+    <meta name="theme-color" content="#008080" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%23000080'/%3E%3Ctext x='50' y='72' font-family='Times New Roman' font-size='64' font-weight='bold' text-anchor='middle' fill='%23ffff00'%3E%D0%95%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body data-mode="crt">
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div id="flash" aria-hidden="true"></div>
+
+    <div class="desktop">
+      <div class="window">
+        <!-- Заголовок окна -->
+        <div class="window__title">
+          <span class="window__ico" aria-hidden="true">📻</span>
+          <span class="window__name">РАДИО ЕБАШИТ — Microsoft Internet Explorer</span>
+          <span class="window__buttons" aria-hidden="true">
+            <span>_</span><span>□</span><span class="x">✕</span>
+          </span>
+        </div>
+
+        <!-- Меню -->
+        <div class="window__menu" aria-hidden="true">
+          <span><u>Ф</u>айл</span>
+          <span><u>П</u>равка</span>
+          <span><u>В</u>ид</span>
+          <span>Избранное</span>
+          <span>Сервис</span>
+          <span>Справка</span>
+        </div>
+
+        <div class="window__body">
+          <!-- Шапка сайта -->
+          <div class="sitehead">
+            <div class="sitehead__left">
+              <h1 class="logo" data-text="ЕБАШИТ">
+                <span class="logo__main">ЕБАШИТ</span>
+                <span class="logo__tag">RADIO</span>
+              </h1>
+              <p class="tagline">БАСЫ ДОЛБЯТ — САЙТ ТАНЦУЕТ</p>
+              <p class="fullness" id="fullness">
+                <span class="fullness__key">са6_на_полную</span>
+                <span class="fullness__bars" id="fullnessBars">▂ ▃ ▅ ▆ █</span>
+                <span class="fullness__tail">мы_включили_на_100 сукаведьдолбитахуенно</span>
+              </p>
+            </div>
+
+            <div class="sitehead__right">
+              <div class="counter">
+                <div class="counter__label">Вы посетитель №</div>
+                <div class="counter__digits" id="footerCounter">0000000</div>
+              </div>
+              <div class="badges">
+                <span class="badge88 badge88--html">HTML<br />4.01</span>
+                <span class="badge88 badge88--ie">BEST VIEWED<br />800×600</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Бегущая строка -->
+          <div class="ticker">
+            <marquee scrollamount="5" scrolldelay="25" truespeed behavior="scroll" direction="left">
+              ★ СА6_НА_ПОЛНУЮ ▂ ▃ ▅ ▆ █ МЫ_ВКЛЮЧИЛИ_НА_100 СУКАВЕДЬДОЛБИТАХУЕННО ★ БАСЫ НЕ
+              ОТВЕЧАЮТ ЗА СЛУХ ★ СОСЕДИ СТУЧАТ — ЗНАЧИТ ВСЁ ПРАВИЛЬНО ★ РИНГТОНЫ БЕСПЛАТНО ★
+            </marquee>
+          </div>
+
+          <!-- Навигация -->
+          <nav class="nav" aria-label="Навигация">
+            <a href="#console">ЭФИР</a>
+            <span>|</span>
+            <a href="#guestbook">ГОСТЕВАЯ</a>
+            <span>|</span>
+            <a href="#ringtones">РИНГТОНЫ</a>
+            <span>|</span>
+            <a href="#about">О САЙТЕ</a>
+            <span>|</span>
+            <a href="https://zeno.fm/radio/ebashit/" target="_blank" rel="noopener">ИСТОЧНИК</a>
+          </nav>
+
+          <!-- Основная сетка: плеер + визуализатор -->
+          <table class="layout" role="presentation">
+            <tr>
+              <td class="col-player">
+                <div class="panel" id="playerPanel">
+                  <div class="panel__title">
+                    <span>ПЛЕЕР</span>
+                    <span class="signal" id="signal" aria-hidden="true">
+                      <i></i><i></i><i></i><i></i><i></i>
+                    </span>
+                  </div>
+
+                  <div class="panel__body console" id="console">
+                    <div class="art" id="art">
+                      <div class="art__disc" id="artDisc">
+                        <div class="art__label"><b>ЕБАШИТ</b><span>RADIO</span></div>
+                      </div>
+                      <div class="art__eq" aria-hidden="true">
+                        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                      </div>
+                    </div>
+
+                    <div class="now" aria-live="polite">
+                      <div class="now__label">СЕЙЧАС ИГРАЕТ:</div>
+                      <div class="now__artist" id="nowArtist">EBASHIT</div>
+                      <div class="now__title" id="nowTitle">ЖИВОЙ ЭФИР</div>
+                      <div class="now__meta">
+                        <span class="dot" id="connDot"></span>
+                        <span id="connText">подключаюсь к эфиру…</span>
+                      </div>
+                    </div>
+
+                    <div class="transport">
+                      <div class="play-wrap">
+                        <button class="play" id="playBtn" aria-label="Включить радио" aria-pressed="false">
+                          <svg class="play__icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path class="i-play" d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor" />
+                            <path class="i-pause" d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" />
+                          </svg>
+                        </button>
+                        <span class="play__label" id="playLabel">ЕБАШИТЬ</span>
+                      </div>
+
+                      <div class="knobs">
+                        <label class="ctl">
+                          <span class="ctl__name">ГРОМКОСТЬ</span>
+                          <span class="slider" id="volSlider">
+                            <input type="range" id="vol" min="0" max="100" value="78" step="1" aria-label="Громкость" />
+                            <span class="slider__rail"><span class="slider__fill" id="volFill"></span></span>
+                            <span class="slider__thumb" id="volThumb"></span>
+                          </span>
+                          <span class="ctl__val" id="volVal">78</span>
+                        </label>
+
+                        <label class="ctl ctl--bass">
+                          <span class="ctl__name">БАС</span>
+                          <span class="slider" id="bassSlider">
+                            <input type="range" id="bass" min="0" max="100" value="65" step="1" aria-label="Усиление баса" />
+                            <span class="slider__rail"><span class="slider__fill" id="bassFill"></span></span>
+                            <span class="slider__thumb" id="bassThumb"></span>
+                          </span>
+                          <span class="ctl__val" id="bassVal">65</span>
+                        </label>
+
+                        <div class="ctl__hint" id="eqHint">эквалайзер: +5.4 дБ на 110 Гц</div>
+                      </div>
+                    </div>
+
+                    <div class="actions" id="ringtones">
+                      <button class="btn btn--wide" id="ringtoneBtn">⤓ СКАЧАТЬ РИНГТОН</button>
+                      <button class="btn" id="shareBtn">ПОДЕЛИТЬСЯ</button>
+                      <button class="btn" id="demoBtn" title="Визуал без звука">ДЕМО</button>
+                    </div>
+                  </div>
+                </div>
+              </td>
+
+              <td class="col-stage">
+                <div class="panel">
+                  <div class="panel__title">
+                    <span>BASSVISUALIZER 1.0 — JAVA APPLET</span>
+                    <span class="panel__note">▂▃▅▆█ 256 colors</span>
+                  </div>
+
+                  <div class="panel__body panel__body--stage" id="stage">
+                    <canvas id="viz" aria-hidden="true"></canvas>
+
+                    <div class="stage__top">
+                      <div class="views" id="views" role="group" aria-label="Вид визуала">
+                        <button class="mode is-active" data-view="radial">РАДИАЛ</button>
+                        <button class="mode" data-view="bars">ПОЛОСКИ</button>
+                        <button class="mode" data-view="tunnel">ТРУБА</button>
+                        <button class="mode" data-view="matrix">МАТРИЦА</button>
+                        <button class="mode" data-view="scope">ОСЦИЛЛОГРАФ</button>
+                      </div>
+
+                      <div class="stage__row">
+                        <div class="modes" id="modes" role="group" aria-label="Цвет">
+                          <button class="mode is-active" data-mode="crt">ЗЕЛЁНЫЙ</button>
+                          <button class="mode" data-mode="amber">ЯНТАРЬ</button>
+                          <button class="mode" data-mode="neon">НЕОН</button>
+                        </div>
+                        <span class="slogan" id="slogan">са6_на_полную</span>
+                      </div>
+                    </div>
+
+                    <div class="stage__bottom">
+                      <div class="readout">
+                        <span class="readout__val" id="readHz">0</span>
+                        <span class="readout__key">ГЦ БАСА</span>
+                      </div>
+                      <div class="readout">
+                        <span class="readout__val" id="readBpm">—</span>
+                        <span class="readout__key">BPM</span>
+                      </div>
+                      <div class="readout readout--right">
+                        <span class="readout__val" id="readLevel">0</span>
+                        <span class="readout__key">УРОВЕНЬ</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </table>
+
+          <!-- Бас-метр / история / гостевая -->
+          <table class="layout layout--three" role="presentation">
+            <tr>
+              <td class="col-bass">
+                <div class="panel">
+                  <div class="panel__title"><span>СИЛА БАСА</span><span class="panel__note">0 — тишина · 11 — ЕБАШИТ</span></div>
+                  <div class="panel__body">
+                    <div class="bassnum">
+                      <span class="bassnum__val" id="bassNum">0.0</span>
+                      <span class="bassnum__unit">/ 11</span>
+                      <span class="bassnum__peak">ПИК <b id="peakNum">0.0</b></span>
+                    </div>
+
+                    <div class="leds" id="leds" aria-hidden="true"></div>
+                    <div class="leds__scale" aria-hidden="true">
+                      <span>0</span><span>3</span><span>6</span><span>9</span><span>11 ЕБАШИТ</span>
+                    </div>
+
+                    <label class="ctl ctl--int">
+                      <span class="ctl__name">ЕБАШИНГ</span>
+                      <span class="slider" id="intSlider">
+                        <input type="range" id="intensity" min="0" max="11" value="7" step="1" aria-label="Сила эффектов" />
+                        <span class="slider__rail"><span class="slider__fill" id="intFill"></span></span>
+                        <span class="slider__thumb" id="intThumb"></span>
+                      </span>
+                      <span class="ctl__val" id="intensityVal">7</span>
+                    </label>
+                  </div>
+                </div>
+              </td>
+
+              <td class="col-history">
+                <div class="panel">
+                  <div class="panel__title"><span>ИГРАЛО РАНЬШЕ</span><span class="panel__note" id="historyCount">0</span></div>
+                  <div class="panel__body">
+                    <ol class="history__list" id="historyList">
+                      <li class="history__empty">пока тихо… включи эфир</li>
+                    </ol>
+                  </div>
+                </div>
+              </td>
+
+              <td class="col-guest" id="guestbook">
+                <div class="panel">
+                  <div class="panel__title"><span>ГОСТЕВАЯ КНИГА</span><span class="panel__note">оставь след</span></div>
+                  <div class="panel__body">
+                    <form class="guest__form" id="guestForm" autocomplete="off">
+                      <input class="field" id="guestName" name="name" maxlength="18" placeholder="ник" aria-label="Твой ник" />
+                      <input class="field field--wide" id="guestText" name="text" maxlength="120" placeholder="чё по басам, бро?" aria-label="Сообщение" />
+                      <button class="btn btn--send" type="submit" aria-label="Отправить">→</button>
+                    </form>
+                    <ul class="guest__list" id="guestList"></ul>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </table>
+
+          <!-- О сайте -->
+          <div class="panel about" id="about">
+            <div class="panel__title"><span>ЧТО ЭТО</span></div>
+            <div class="panel__body">
+              <div class="about__grid">
+                <div class="about__text">
+                  <p class="about__big">
+                    са6_на_полную ▂ ▃ ▅ ▆ █ мы_включили_на_100 сукаведьдолбитахуенно
+                  </p>
+                  <p class="about__fine">
+                    эфир:
+                    <a href="https://zeno.fm/radio/ebashit/" target="_blank" rel="noopener">zeno.fm/radio/ebashit</a>
+                    · ПРОБЕЛ — плей · ↑↓ — громкость · B — бас · V — вид · M — цвет
+                  </p>
+                </div>
+                <div class="about__stats">
+                  <div class="stat"><b id="statVisits">0000000</b><span>посещений</span></div>
+                  <div class="stat"><b id="statTracks">0</b><span>треков</span></div>
+                  <div class="stat"><b id="statMax">0.0</b><span>рекорд баса</span></div>
+                </div>
+              </div>
+
+              <div class="construction">
+                <div class="construction__stripes" aria-hidden="true"></div>
+                <div class="construction__text">🚧 САЙТ В РАЗРАБОТКЕ 🚧</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Подвал -->
+          <div class="foot">
+            <div class="foot__row">
+              <span>© 1999—2026 РАДИО ЕБАШИТ</span>
+              <span>·</span>
+              <span>При использовании материалов ссылка обязательна</span>
+              <span>·</span>
+              <span>Обновлено: 12.03.2026</span>
+            </div>
+            <div class="foot__row foot__row--mono">
+              <span>▂ ▃ ▅ ▆ █ са6_на_полную █ ▆ ▅ ▃ ▂</span>
+            </div>
+            <div class="foot__row foot__row--small">
+              <span>Сайт лучше всего смотрится в Netscape Navigator 4.0 при 800×600</span>
+              <span>·</span>
+              <span>Сделано в блокноте</span>
+            </div>
+            <div class="foot__badges">
+              <span class="badge88 badge88--html">HTML<br />4.01</span>
+              <span class="badge88 badge88--css">CSS<br />УРОВЕНЬ 2</span>
+              <span class="badge88 badge88--notepad">MADE WITH<br />NOTEPAD</span>
+              <span class="badge88 badge88--swag">100%<br />SWAG</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Строка состояния браузера -->
+        <div class="window__status" aria-hidden="true">
+          <span class="window__status-cell">Готово</span>
+          <span class="window__status-cell window__status-cell--net">🌐 Интернет</span>
+          <span class="window__status-cell window__status-cell--lock">🔒 128 bit</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <noscript>
+      <div class="noscript">Для эффектов нужен JavaScript. Без него только тишина и грусть.</div>
+    </noscript>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
