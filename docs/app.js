@@ -21,6 +21,7 @@ const state = {
   demo: false,
   mode: 'crt',
   view: 'radial',
+  sync: true,
   intensity: 7,
   volume: 0.78,
   bassGain: 0.65,
@@ -76,6 +77,7 @@ const audio = {
   freq: null,
   time: null,
   lastReconnect: 0,
+  pausedAt: 0,
 };
 
 audio.el.preload = 'none';
@@ -154,11 +156,15 @@ async function startPlayback() {
   ensureAudioGraph();
   if (audio.ctx?.state === 'suspended') await audio.ctx.resume();
 
-  if (!audio.el.src) {
+  // СИНХРОН: после паузы не доигрываем буфер, а сразу встаём в прямой эфир
+  const stale = state.sync && audio.el.src && Date.now() - (audio.pausedAt || 0) > 1200;
+  if (!audio.el.src || stale) {
     audio.el.src = STREAM_URL + '?t=' + Date.now();
+    if (stale) setConn('wait', 'прыгаю в эфир…');
   }
 
   state.playing = true;
+  audio.pausedAt = 0;
   setPlayUI();
   try {
     await audio.el.play();
@@ -174,8 +180,23 @@ async function startPlayback() {
 
 function stopPlayback() {
   state.playing = false;
+  audio.pausedAt = Date.now();
   audio.el.pause();
   setPlayUI();
+}
+
+/* Прыжок в прямой эфир: новое соединение = свежий край потока */
+function jumpToLive(reason) {
+  if (!state.playing) return;
+  const now = Date.now();
+  if (now - audio.lastReconnect < 4000) return;
+  audio.lastReconnect = now;
+  setConn('wait', 'прыгаю в эфир…');
+  audio.el.src = STREAM_URL + '?t=' + now;
+  audio.el.load();
+  const p = audio.el.play();
+  if (p && p.catch) p.catch(() => {});
+  if (reason) console.log('[ebashit] jump:', reason);
 }
 
 function reconnectStream(reason) {
@@ -1594,6 +1615,90 @@ demoBtn.addEventListener('click', () => {
   }
 });
 
+/* ------------------------------------------------------------------ *
+ *  СИНХРОН: держимся края прямого эфира
+ *  Пауза → play = новое соединение (сразу live), плюс сторож отставания.
+ * ------------------------------------------------------------------ */
+const syncBox = $('#syncBox');
+const syncLagEl = $('#syncLag');
+const SYNC_LIMIT = 6; // сек отставания от края буфера, после которых прыгаем
+let syncAt = 0;
+
+function syncTick(force) {
+  if (!state.sync || !state.playing || state.demo) {
+    if (syncLagEl && syncLagEl.textContent !== 'лаг —') syncLagEl.textContent = 'лаг —';
+    return;
+  }
+
+  const el = audio.el;
+  let lag = 0;
+  let edge = 0;
+  let canSeek = false;
+  try {
+    const b = el.buffered;
+    if (b.length) {
+      edge = b.end(b.length - 1);
+      lag = Math.max(0, edge - el.currentTime);
+    }
+    const s = el.seekable;
+    canSeek = s.length > 0 && edge > 0 && s.end(s.length - 1) >= edge - 1;
+  } catch {}
+
+  if (syncLagEl) {
+    const txt = lag > 0 ? `лаг ${lag.toFixed(1)}с` : 'лаг —';
+    if (syncLagEl.textContent !== txt) syncLagEl.textContent = txt;
+    syncLagEl.classList.toggle('is-late', lag > SYNC_LIMIT * 0.5);
+  }
+
+  const limit = force ? 2.5 : SYNC_LIMIT;
+  if (lag <= limit) return;
+
+  const now = performance.now();
+  if (now - syncAt < 2500) return;
+  syncAt = now;
+
+  if (canSeek) {
+    try {
+      el.currentTime = Math.max(0, edge - 0.6);
+      return;
+    } catch {}
+  }
+  jumpToLive('sync');
+}
+
+if (syncBox) {
+  let saved = null;
+  try {
+    saved = localStorage.getItem('ebashit.sync');
+  } catch {}
+  state.sync = saved === null ? true : saved === '1';
+  syncBox.checked = state.sync;
+
+  const applySync = () => {
+    state.sync = syncBox.checked;
+    try {
+      localStorage.setItem('ebashit.sync', state.sync ? '1' : '0');
+    } catch {}
+    if (state.sync) {
+      syncTick(true);
+      toast('синхрон: после паузы — сразу в эфир');
+    } else {
+      toast('синхрон выкл: доигрываю буфер');
+    }
+  };
+
+  syncBox.addEventListener('change', applySync);
+  window.__ebashitToggleSync = () => {
+    syncBox.checked = !syncBox.checked;
+    applySync();
+  };
+}
+
+setInterval(() => syncTick(false), 1000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) syncTick(true);
+});
+
 const volEl = $('#vol');
 const volVal = $('#volVal');
 const eqHint = $('#eqHint');
@@ -1699,6 +1804,7 @@ document.addEventListener('keydown', (e) => {
     bassEl.dispatchEvent(new Event('input'));
   }
   if (e.code === 'KeyD') demoBtn.click();
+  if (e.code === 'KeyS') window.__ebashitToggleSync?.();
   if (e.code === 'KeyV') {
     const i = VIEWS.indexOf(state.view);
     setView(VIEWS[(i + 1) % VIEWS.length]);

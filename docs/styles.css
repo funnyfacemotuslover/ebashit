@@ -841,6 +841,47 @@ strong {
   border-top: 1px solid #c0c0c0;
 }
 
+/* галочка синхронизации с прямым эфиром */
+.sync {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 3px 6px;
+  background: #d4d4d4;
+  border: 2px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  font-family: "MS Sans Serif", Tahoma, Arial, sans-serif;
+  font-size: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.sync input {
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  accent-color: #000080;
+  cursor: pointer;
+}
+
+.sync__name {
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.sync__lag {
+  margin-left: auto;
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: #006000;
+}
+
+.sync__lag.is-late {
+  color: #c00000;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
